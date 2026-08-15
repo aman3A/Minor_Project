@@ -1,0 +1,254 @@
+<style>
+    .teacher-card {
+        min-width: 280px;
+        max-width: 350px;
+        border-radius: 16px;
+        background: linear-gradient(145deg, #ffffff 0%, #f8f9ff 100%);
+        box-shadow: 0 10px 25px rgba(108, 92, 231, 0.12);
+        border: 1px solid rgba(108, 92, 231, 0.15);
+        overflow: hidden;
+        position: relative;
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .teacher-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(108, 92, 231, 0.2);
+    }
+
+    .teacher-card .action-buttons {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        z-index: 2;
+    }
+
+    .teacher-card .action-buttons a {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255, 255, 255, 0.9);
+        border: 1.5px solid rgba(108, 92, 231, 0.35);
+        color: #6c5ce7;
+        transition: background 0.2s ease, transform 0.2s ease;
+        font-size: 0.95rem;
+    }
+
+    .teacher-card .action-buttons a:hover {
+        background: rgba(108, 92, 231, 0.14);
+        transform: scale(1.1);
+    }
+
+    .teacher-card .action-buttons a.text-danger:hover {
+        background: rgba(220, 53, 69, 0.14);
+        color: #dc3545;
+        border-color: rgba(220, 53, 69, 0.35);
+    }
+
+    .teacher-header {
+        background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%);
+        color: white;
+        padding: 1.25rem;
+        text-align: center;
+    }
+
+    .teacher-image {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        border: 4px solid white;
+        object-fit: cover;
+        margin: -50px auto 0;
+        background: white;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .teacher-info {
+        padding: 1.25rem;
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .teacher-name {
+        font-weight: 700;
+        font-size: 1.1rem;
+        color: #2d3436;
+        text-align: center;
+    }
+
+    .teacher-email {
+        font-size: 0.85rem;
+        color: #636e72;
+        text-align: center;
+    }
+
+    .teacher-detail-row {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.9rem;
+        color: #555;
+    }
+
+    .teacher-detail-label {
+        font-weight: 600;
+        min-width: 70px;
+        color: #6c5ce7;
+    }
+
+    .teacher-detail-value {
+        color: #2d3436;
+        flex-grow: 1;
+        word-break: break-word;
+    }
+
+    .social-links {
+        display: flex;
+        justify-content: center;
+        gap: 0.5rem;
+        margin-top: 0.5rem;
+    }
+
+    .social-link {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #f1f0ff;
+        border: 1px solid #d4d2ff;
+        color: #6c5ce7;
+        transition: background 0.2s ease, transform 0.2s ease;
+        font-size: 0.85rem;
+    }
+
+    .social-link:hover {
+        background: #6c5ce7;
+        color: white;
+        transform: scale(1.1);
+    }
+
+    .teachers-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+        padding: 0.5rem;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+        border: none;
+        box-shadow: 0 4px 15px rgba(13, 110, 253, 0.3);
+        font-weight: 600;
+    }
+
+    .btn-primary:hover {
+        background: linear-gradient(135deg, #0a58ca 0%, #084298 100%);
+        box-shadow: 0 6px 20px rgba(13, 110, 253, 0.4);
+    }
+
+    @media (max-width: 768px) {
+        .teacher-card {
+            min-width: 100%;
+            max-width: 100%;
+        }
+
+        .teachers-container {
+            gap: 1rem;
+        }
+    }
+</style>
+
+<a href="{% url 'minor_app:create_teacher' %}" class="btn btn-primary mb-4">
+    <i class="bi bi-plus-circle-fill me-2"></i>Create Teacher
+</a>
+<div class="teachers-container">
+    {% for data in dataList %}
+    <div class="teacher-card card shadow">
+        <div class="action-buttons d-flex justify-content-end gap-2">
+            <a href="{% url 'minor_app:edit_teacher' data.id %}" class="text-primary" title="Edit Teacher">
+                <i class="bi bi-pencil-square"></i>
+            </a>
+            <a href="{% url 'minor_app:delete_teacher' data.id %}" class="text-danger" title="Delete Teacher"
+                onclick="return confirm('Are you sure you want to delete this teacher?')">
+                <i class="bi bi-trash3-fill"></i>
+            </a>
+        </div>
+
+        <div class="teacher-header">
+            <!-- <div class="teacher-name text-white mb-1">{{ data.name }}</div> -->
+            <div class="spacer" style="height: 20px;"></div>
+        </div>
+
+        <div class="teacher-image-container d-flex justify-content-center">
+            {% if data.img and data.img.url %}
+            <img src="{{ data.img.url }}" alt="{{ data.name }}" class="teacher-image">
+            {% else %}
+            <div class="teacher-image d-flex align-items-center justify-content-center bg-light">
+                <i class="bi bi-person-fill display-6 text-muted"></i>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="teacher-info">
+            <div class="teacher-name">{{ data.name }}</div>
+
+            {% if data.email %}
+            <div class="teacher-detail-row">
+                <i class="bi bi-envelope text-secondary"></i>
+                <span class="teacher-detail-value">{{ data.email }}</span>
+            </div>
+            {% endif %}
+
+            {% if data.phone %}
+            <div class="teacher-detail-row">
+                <i class="bi bi-telephone text-primary"></i>
+                <span class="teacher-detail-value">{{ data.phone }}</span>
+            </div>
+            {% endif %}
+
+            {% if data.address %}
+            <div class="teacher-detail-row">
+                <i class="bi bi-geo-alt text-danger"></i>
+                <span class="teacher-detail-value">{{ data.address }}</span>
+            </div>
+            {% endif %}
+
+            <div class="social-links">
+                {% if data.whatsapp %}
+                <a href="{{ data.whatsapp }}" target="_blank" class="social-link" title="WhatsApp">
+                    <i class="bi bi-whatsapp"></i>
+                </a>
+                {% endif %}
+                {% if data.facebook %}
+                <a href="{{ data.facebook }}" target="_blank" class="social-link" title="Facebook">
+                    <i class="bi bi-facebook"></i>
+                </a>
+                {% endif %}
+                {% if data.linkedin %}
+                <a href="{{ data.linkedin }}" target="_blank" class="social-link" title="LinkedIn">
+                    <i class="bi bi-linkedin"></i>
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center py-5">
+        <i class="bi bi-inbox display-1 text-muted mb-3"></i>
+        <h4 class="text-muted">No Teachers Found</h4>
+        <p class="text-muted">Create your first teacher to get started</p>
+        <a href="{% url 'minor_app:create_teacher' %}" class="btn btn-primary">
+            <i class="bi bi-plus-circle-fill me-2"></i>Create First Teacher
+        </a>
+    </div>
+    {% endfor %}
+</div>

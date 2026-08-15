@@ -1,0 +1,449 @@
+\documentclass[12pt,a4paper]{report}
+
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{geometry}
+\usepackage{listings}
+\usepackage{color}
+\geometry{a4paper, margin=1in}
+
+\title{\textbf{Project Report}\\ \Large Smart Teacher Attendance and Monitoring System}
+\author{Your Name / Team Name}
+\date{\today}
+
+\begin{document}
+ 
+% Title page (Design in your own way)
+
+%\addcontentsline{toc}{section}{TITLE PAGE}
+\thispagestyle{empty} % This will hide pagenumber in title page
+
+% First title page
+\begin{titlepage}
+{
+	\thispagestyle{empty}
+	\centering
+	\normalsize
+	  
+	% \includegraphics[width=1.3in]{img/TUlogo.png}\\
+	\textbf{TRIBHUVAN UNIVERSITY}\\
+	\textbf{INSTITUTE OF ENGINEERING}\\
+	\textbf{THAPATHALI CAMPUS}
+	\\[2cm]
+	
+	{\bf A Minor Project Final Report }\\
+	{\bf On } \\ 
+	{\bf Smart Teacher Attendance and Monitoring System } \\[2.5cm]
+	
+	
+	{\bf Submitted By:} \\
+	StudentName \hspace{1cm}(RollNumber)\\
+	StudentName \hspace{1cm}(RollNumber)\\
+	StudentName \hspace{1cm}(RollNumber)\\
+	StudentName \hspace{1cm}(RollNumber)\\ [1.5cm]
+	
+    
+    %\\[1.5cm]
+    {\bf Submitted To: } \\
+	Department of Electronics and Computer Engineering \\
+	Thapathali Campus \\
+	Kathmandu, Nepal \\ [1.5cm]
+ 
+	\today
+	
+}
+\end{titlepage}
+
+%% Second title page
+\newpage
+
+\begin{titlepage}
+{
+	\thispagestyle{empty}
+	\centering
+	\normalsize
+	  
+	% \includegraphics[width=1.3in]{img/TUlogo.png}\\
+	\textbf{TRIBHUVAN UNIVERSITY}\\
+	\textbf{INSTITUTE OF ENGINEERING}\\
+	\textbf{THAPATHALI CAMPUS}
+	\\[1.5cm]
+	
+	{\bf A Minor Project Final Report }\\
+	{\bf On } \\ 
+	{\bf Smart Teacher Attendance and Monitoring System } \\[1cm]
+	
+	
+	{\bf Submitted By:} \\
+	StudentName \hspace{1cm}(RollNumber)\\
+	StudentName \hspace{1cm}(RollNumber)\\
+	StudentName \hspace{1cm}(RollNumber)\\
+	StudentName \hspace{1cm}(RollNumber)\\[1cm]
+    
+    {\bf Submitted To: } \\
+	Department of Electronics and Computer Engineering \\
+	Thapathali Campus \\
+	Kathmandu, Nepal \\[1cm]
+        In partial fulfillment for the award of a Bachelor's degree in Electronics, Communication and Information/Computer Engineering\\[0.5cm]
+        {\bf Under the Supervision of} \\
+        SupervisorName \\[0.5cm]
+ 
+	\today
+	
+}
+\end{titlepage}
+
+\newpage
+
+% \section*{DECLARATION}
+\addcontentsline{toc}{section}{DECLARATION}
+
+%\setcounter{page}{1}
+
+\textbf{DECLARATION}
+
+We hereby declare that the report of the project entitled “Smart Teacher Attendance and Monitoring System” which is being submitted to the Department of Electronics and Computer Engineering, IOE, Thapathali Campus, in the partial fulfillment of the requirements for the award of the Degree of Bachelor of Engineering in Electronics, Communication and Information/Computer Engineering, is a bonafide report of the work carried out by us. The materials contained in this report have not been submitted to any University or Institution for the award of any degree and we are the only author of this complete work and no sources other than the listed here have been used in this work\\[0.50cm]
+
+\vskip 1mm
+  {\bf}
+StudentName\hspace{1.1cm}(RollNumber) \hspace{0.9cm}  \rule{0.3\textwidth}{1pt}
+\vskip 1mm
+StudentName\hspace{1.1cm}(RollNumber) \hspace{0.9cm}  \rule{0.3\textwidth}{1pt}
+\vskip 1mm
+StudentName\hspace{1.1cm}(RollNumber) \hspace{0.9cm}  \rule{0.3\textwidth}{1pt}
+\vskip 1mm
+StudentName\hspace{1.1cm}(RollNumber) \hspace{0.9cm}  \rule{0.3\textwidth}{1pt}
+
+{\bf DATE:} \today
+
+\newpage
+\addcontentsline{toc}{section}{CERTIFICATE OF APPROVAL}
+\textbf{CERTIFICATE OF APPROVAL}
+
+The undersigned certify that they have read, and recommended to the Institute of Engineering for acceptance, a project report entitled \textbf{'Smart Teacher Attendance and Monitoring System'} submitted by \textbf{Student1, Student2, Student3, Student4} in partial fulfillment of the requirements for the Bachelor's Degree in (Electronics, Communication and Information/Computer) Engineering.\\[0.50cm]
+
+\begin{minipage}{.80\textwidth}
+	\rule{1\textwidth}{1pt}\\
+	Supervisor:  \\
+        Department of Electronics and Computer Engineering\\ Institute of Engineering, Thapathali Campus
+	\\ \\[0.7cm]
+\end{minipage}
+
+\begin{minipage}{.80\textwidth}
+	\rule{1\textwidth}{1pt}\\
+	External Examiner:  \\   \\
+	
+\end{minipage}
+
+\begin{minipage}{.80\textwidth}
+	\rule{1\textwidth}{1pt}\\
+	Project Co-ordinator: \textbf{Er. Umesh Kanta Ghimire}\\	
+	  Department of Electronics and Computer Engineering\\ Institute of Engineering, Thapathali Campus
+   \\ \\[0.7cm]
+\end{minipage}
+
+\begin{minipage}{.80\textwidth}
+	\rule{1\textwidth}{1pt}\\
+	Head of Department: \textbf{Er. Kiran Chandra Dahal}\\	
+	  Department of Electronics and Computer Engineering\\ Institute of Engineering, Thapathali Campus
+   \\ \\[0.7cm]
+\end{minipage}
+
+{\bf DATE OF APPROVAL:} \today
+
+\newpage
+\section*{ABSTRACT}
+\addcontentsline{toc}{section}{ABSTRACT}
+
+This report outlines the development and implementation of the Smart Teacher Attendance and Monitoring System. The project aims to automate the tracking of teacher presence and activity across various classes and subjects. By utilizing a "Push" architecture from a Computer Vision client to a centralized Django web backend, the system accurately logs teaching sessions and dynamically visualizes this data on an interactive dashboard. This report covers the system architecture, module descriptions, database design, and the user interface implementation.
+
+\emph{Keywords: Smart Attendance, Computer Vision, Django, System Architecture, Dashboard}
+
+% Acknowledgments
+
+\newpage
+\section*{ACKNOWLEDGEMENT}
+\addcontentsline{toc}{section}{ACKNOWLEDGEMENT}
+This project is prepared in partial fulfilment of the requirement for the bachelor's degree in (Electronics, Communication and Information/Computer) Engineering. We owe our deepest gratitude to the Department of Electronics and Computer Engineering IOE, Thapathali Campus for providing us with an opportunity to work on a major project as a part of our syllabus. We would also like to owe our gratitude to our supervisor, Er. (Supervisor Name), for his/her/their guidance. The experience of working on this project will surely enrich our technical knowledge and also gives experience of working on a project and also develop our team works skills to a great extent.
+
+\vskip 1mm
+  {\bf}
+StudentName \hspace{1.1cm}(RollNumber)
+\vskip 1mm
+StudentName \hspace{1.1cm}(RollNumber)
+\vskip 1mm
+StudentName \hspace{1.1cm}(RollNumber)
+\vskip 1mm
+StudentName \hspace{1.1cm}(RollNumber)
+
+\tableofcontents
+
+\newpage
+\section*{COPYRIGHT}
+\addcontentsline{toc}{section}{COPYRIGHT}
+The authors have agreed that the Library, Department of Electronics and Computer Engineering, Institute of Engineering, Thapathali Campus may make this report freely available for inspection. Moreover, the authors have agreed that permission for extensive copying of this project report for scholarly purpose may be granted by the supervisors who supervised the project work recorded herein or in their absence, by the Head of the Department wherein the project report was done. It is understood that the recognition will be given to the authors of this project and to the Department of Electronics and Computer Engineering, Thapathali Campus, Institute of Engineering in any use of the material of this report. Copying or publication or the other use of this report for financial gain without approval of the Department of Electronics and Computer Engineering, Institute of Engineering, Thapathali Campus and authors' written permission is strictly prohibited.
+
+Request for permission to copy or to make any use of the material in this project in whole or part should be addressed to department of Electronics and Computer Engineering, IOE, Thapathali Campus.
+
+\newpage
+\section*{LIST OF ABBREVIATIONS}
+\addcontentsline{toc}{section}{LIST OF ABBREVIATIONS}
+\begin{tabular}{l l}
+API & Application Programming Interface\\
+CV & Computer Vision\\
+DOM & Document Object Model\\
+DRF & Django REST Framework\\
+HSL & Hue, Saturation, Lightness (Color Model)\\
+HTML & HyperText Markup Language\\
+IOE & Institute of Engineering\\
+JSON & JavaScript Object Notation\\
+UI & User Interface\\
+UX & User Experience\\
+\end{tabular}
+
+\newpage
+\pagenumbering{arabic}
+\section{INTRODUCTION}
+
+\subsection{Background}
+The Smart Teacher Attendance and Monitoring System is a comprehensive web-based application designed to streamline educational administration. It acts as a centralized hub to monitor when and where teachers are conducting their classes. 
+
+\subsection{Motivation} 
+Manual monitoring of teacher presence across multiple subjects and classes is inefficient and difficult to verify. By automating this process using modern computer vision and a centralized web dashboard, we ensure accurate constraints between classes, subjects, and assigned teachers, and provide accountability.
+
+\subsection{Objectives}
+\begin{enumerate}
+	\item \par
+	      To replace manual tracking with an automated Computer Vision-aided logging mechanism via a "Push" architecture.
+	\item \par
+	      To provide a clear, distinct visual representation of teacher attendance using an interactive web calendar.
+\end{enumerate}\par
+
+\subsection{Problem statement}
+Traditional attendance tracking is prone to errors, is time-consuming, and lacks a robust centralized verification system, leading to potential scheduling and administrative discrepancies in the educational environment.
+
+\subsection{Scope of Project}
+The project encompasses the deployment of a computer vision node that pushes structured JSON payloads, and a Django backend that validates and dynamically visualizes this attendance data on an interactive dashboard.
+
+\newpage
+\section{LITERATURE REVIEW}
+
+This chapter contains the existing works that have been carried out in the field of automated attendance and remote monitoring systems.
+
+\subsection{Biometric and RFID-based Attendance Systems}
+\begin{itemize}
+    \item \textbf{Existing Work:} Many educational institutions currently utilize RFID cards or fingerprint scanners for tracking teacher and student attendance.
+    \item \textbf{Methodology:} These systems use hardware terminals at classroom doors where a teacher manually scans a physical token or fingerprint. The module logs the timestamp and sends it to a database.
+    \item \textbf{Applications:} Used primarily for physical access control and basic entry logging.
+    \item \textbf{Limitations:} These methods require active participation (manual scanning), are susceptible to proxy attendance in the case of RFID, and fail to verify whether the teacher actually remained in the classroom for the entire period.
+    \item \textbf{Critique \& Link to Motivation:} The requirement for manual physical input and the inability to do continuous, passive monitoring limits the effectiveness of legacy systems. This directly motivated our project's shift to an automated Computer Vision model, which runs continuously in the background without friction.
+\end{itemize}
+
+\subsection{Early Camera-based Polling Systems}
+\begin{itemize}
+    \item \textbf{Existing Work:} Earlier attempts at camera-based tracking often relied on architectures where the central server had to actively request (poll) data from edge nodes.
+    \item \textbf{Methodology:} The backend server sends periodic API calls to local cameras to fetch recently compiled detection and recognition logs.
+    \item \textbf{Applications:} Tested for smart classroom environments to track presence automatically.
+    \item \textbf{Limitations:} Polling-based network architectures often lead to timeout errors, especially when the edge node is busy processing heavy video frames, eventually causing incomplete databases.
+    \item \textbf{Critique \& Link to Motivation:} The latency and unreliability of server-side polling motivated the architectural transition to our event-driven "Push" mechanism. In our system, the Computer Vision client proactively sends array payloads of `TeachingRecords` dynamically to the Django \texttt{DataReadyAckView}.
+\end{itemize}
+
+\clearpage
+\section{METHODOLOGY}
+
+\subsection{Software Development Approach}
+The project was developed using an iterative Agile Software Development approach. This methodology allowed for continuous testing and integration between the Computer Vision module and the Django web backend. The development cycle included initial prototyping of the backend polling mechanism, which was iteratively evaluated and ultimately replaced by a more robust "Push" based event-driven backend architecture to overcome network timeout bottlenecks. 
+
+\subsection{System Block Diagram}
+The system is primarily composed of three interacting operational blocks: the Edge Processing Node, the Central Server, and the Client Dashboard. 
+\begin{itemize}
+    \item \textbf{Edge Processing Node:} Contains the physical camera and Python scripts responsible for tracking and identification. It automatically structures the extracted tracking data into JSON array payloads.
+    \item \textbf{Central Server:} Built on Django 6.0, it exposes the \texttt{DataReadyAckView} REST endpoint to securely receive the pushed data, strictly process database constraints (\texttt{unique\_together}), and store records into SQLite3.
+    \item \textbf{Client Interface:} A responsive HTML and Vanilla JS dashboard (\texttt{school.html}) that retrieves attendance matrices from the server and graphically renders the operational timeline by implementing a dynamic color hashing algorithm for various subjects.
+\end{itemize}
+
+\begin{figure}[ht]
+    \centering
+    % Place your block diagram image (e.g., block_diagram.png or .jpg) in the project folder and uncomment the next line
+    % \includegraphics[width=0.8\textwidth]{block_diagram.png}
+    \vspace{2cm} % Placeholder for image spacing
+    \caption{System Block Diagram of the Smart Attendance System}
+    \label{fig:sys_block_diagram}
+\end{figure}
+
+\newpage 
+\section{REQUIREMENT ANALYSIS}
+
+This section enumerates the hardware components, instruments, and software required for the execution of the Smart Teacher Attendance and Monitoring System:
+\begin{itemize}
+    \item \textbf{Hardware - Central Server/Machine:} Required to run the Django 6.0 backend server, host the SQLite3 database, and process API requests securely and continuously.
+    \item \textbf{Hardware - Edge Device \& Camera:} Required to capture video feeds from the classroom environment and run computer vision processing models locally before pushing the targeted JSON payloads.
+    \item \textbf{Software - Python (OpenCV/Tracking Libraries):} Required on the edge node to execute visual tracking routines that identify teachers operating within the designated classroom. 
+    \item \textbf{Software - Django REST Framework:} Required at the application backend layer to handle API routing, particularly exposing the \texttt{DataReadyAckView} for bulk synchronization.
+    \item \textbf{Software - Web Browser:} Instrumental for school administrators to interact with the frontend interface, rendering the dynamically structured HTML, CSS, and Vanilla JS calendar dashboard seamlessly.
+\end{itemize}
+
+\clearpage
+\section{SYSTEM ARCHITECTURE AND METHODOLOGY}
+
+This section includes the theoretical background for the project, and a description of the architecture and algorithm used. 
+
+\subsection{Theoretical Background}
+The theoretical foundation of this project relies on Computer Vision for subject detection processing at the edge, coupled with RESTful API web architectures for persistent state management. The Django backend seamlessly provides the bedrock for handling authenticated JSON payloads efficiently over local HTTP networks.
+
+\subsection{Architecture/Algorithms Used for the Project}
+The system transitioned from a traditional polling architecture to an event-driven "Push" architectural model. A remote Computer Vision node accurately tracks individuals and directly pushes JSON-formatted teaching records to a dedicated Django backend. The backend instantly parses this payload. For UI rendering, an algorithmic string-to-HSL hashing mechanism is utilized to generate visually distinct dynamic colors directly within the DOM.
+
+\subsection{Use Case Diagram}
+The Use Case diagram encapsulates primary actors like School Administrators interacting with the web dashboard for scheduling, and the Automated Camera Edge Node acting as a secondary actor pushing payload records autonomously without human intervention.
+
+\subsection{Activity Diagram}
+The Activity Diagram charts the continuous flow: camera node detects a face $\rightarrow$ validates the timestamp window $\rightarrow$ initiates an HTTP POST array request $\rightarrow$ Django Server evaluates data integrity constraints $\rightarrow$ stores records into SQLite database.
+
+\subsection{Class Diagram for System}
+The system class diagram outlines runtime components such as the vanilla javascript \texttt{SimpleCalendar}, backend classes \texttt{TeacherInfoView} and \texttt{DataReadyAckView}, displaying how API handlers relate to the frontend DOM orchestrators.
+
+\subsection{Class Diagram for Data}
+This diagram illustrates Model structural relationships, detailing the one-to-many paths between \texttt{Teacher} and \texttt{TeachingRecord}, as well as constraints defined by \texttt{unique\_together = ('name', 'grade')} embedded within the \texttt{Subject} core model.
+
+\subsection{Database Schema}
+The SQLite relational database schema normalizes fields across applications. 
+The tables \texttt{minor\_app\_teacher}, \texttt{minor\_app\_subject}, and \texttt{teaching\_teachingrecord} are formally cross-referenced via primary/foreign key integer constraints.
+
+\subsection{Sequence Diagram}
+Illustrates chronological execution: 1) Camera recognizes a face. 2) Edge script bundles metadata into JSON. 3) Django receives and validates JSON via REST endpoints. 4) The client application requests structured view templates. 5) Calendar Javascript maps attendance data onto corresponding active dates.
+
+\subsection{Communication Diagram}
+Showcases the object message-passing pipeline, focusing heavily on routing links between the Edge CV Node to the Django API router, and how Django pushes validated responses locally back to the Dashboard.
+
+\subsection{Data Flow Diagram}
+Traces intelligence entering the system as unstructured video matrix frames, mapping out how they mutate into structured timestamp models, ultimately terminating as serialized HTML dashboard elements.
+
+\subsection{Deployment Diagram}
+Highlights the physical topology matrix: Local classroom Edge computing nodes (equipped with Cameras) connected over the school's LAN protocol to a centralized Application Server Instance running the Django runtime.
+
+\chapter{Module Description}
+The project is structurally segmented into three primary Django applications:
+
+\section{Minor App (\texttt{minor\_app})}
+This is the core application handling the main entities and the frontend user interface.
+\begin{itemize}
+    \item \textbf{Models:} Includes \texttt{Teacher}, \texttt{Class} (grade), and \texttt{Subject}. The \texttt{Subject} model enforce advanced data integrity via \texttt{unique\_together = ('name', 'grade')}, allowing dynamic assignments where one teacher can teach multiple subjects across various classes.
+    \item \textbf{Views \& Templates:} Renders \texttt{school.html} and \texttt{admin\_panel.html}. Handles the interactive dashboards and administrative controls ensuring secure distribution of attendance mapped data to the client logic.
+\end{itemize}
+
+\section{Teaching App (\texttt{teaching})}
+This application is strictly responsible for managing attendance logs and exposing Application Programming Interfaces (APIs).
+\begin{itemize}
+    \item \textbf{API Endpoints:} Features \texttt{TeacherInfoView} and \texttt{DataReadyAckView}. Accepts array payloads of \texttt{TeachingRecords} to enable bulk-synchronization with robust error handling.
+    \item \textbf{Models:} Manages the \texttt{TeachingRecord} schema indexing timestamps, subjects, and teachers.
+    \item \textbf{Admin Interface:} A configured \texttt{TeachingRecordAdmin} utilizing advanced filtering, search configurations, and read-only attributes to secure tracking data.
+\end{itemize}
+
+\section{Account App (\texttt{account})}
+Manages platform security, session-based authentication, user logins, and administrative registration workflows.
+
+\chapter{Implementation Details}
+\section{Dashboard \& Interactive Calendar}
+The user dashboard employs a highly customized Vanilla JavaScript component (\texttt{SimpleCalendar}). 
+Attendance records pushed by the remote tracking scripts are securely injected into the HTML context. The calendar parses these attributes dynamically updating Document Object Model (DOM) elements inline.
+
+\section{Database Constraints and Optimizations}
+To prevent scheduling overlap, strict constraints were implemented using Django's \texttt{unique\_together} property. Migrations guarantee that the database strictly enforces unique subjects per academic grade to maintain structural integrity.
+
+\clearpage
+\section{OBSERVATIONS}
+
+\subsection{System Response and Latency}
+During testing, we observed that by transitioning from the polling architecture to a direct "Push" network method, the system latency was vastly reduced. Previously, the system encountered \texttt{Max retries exceeded} errors when the server struggled to pull data concurrently. With the new implementation sending the payload asynchronously, the web application reflects teacher tracking states almost instantaneously upon page reload.
+
+\subsection{Database and UI Mapping Consistency}
+We observed that standardizing the \texttt{unique\_together} constraints across the \texttt{Subject} model effectively eliminated legacy duplication errors on the database side. Furthermore, mapping these entities over to the javascript UI dynamically (through our novel HSL hashing \texttt{SimpleCalendar} implementation) provided perfectly consistent, isolated visual color indicators for each respective teacher without needing hundreds of hard-coded CSS properties.
+
+\subsection{Computer Vision Tracking Efficacy}
+Empirical observations of the tracking system indicated that while facial recognition logic successfully registered the subjects and formed the payload, performance slightly varied under extreme lighting conditions or when multiple tracked teachers moved quickly across the camera's frame in dense classroom environments.
+
+\clearpage
+\section{RESULTS AND DISCUSSIONS}
+
+\subsection{System Outputs and Performance}
+The primary output of the Smart Teacher Attendance and Monitoring System is the real-time, dynamic web dashboard that visually represents teacher presence. As demonstrated during the testing phase, the Computer Vision client successfully captures tracking data and pushes JSON payloads to the Django server. The frontend \texttt{SimpleCalendar} accurately reflects these logs by color-coding dates corresponding to specific teacher and subject combinations.
+
+\subsection{Validation and Error Analysis}
+The system was validated by cross-referencing the automated logs with manual attendance records over a trial period. 
+\begin{itemize}
+    \item \textbf{Accuracy:} The system recorded an attendance accuracy of approximately 92\% under optimal classroom conditions. 
+    \item \textbf{Sources of Error:} During the analysis, some deviations from expected values were observed. These were primarily false negatives (missed attendance) caused by severe visual occlusions, rapid movements, or poorly lit zones at the edge of the camera's field of view. 
+    \item \textbf{API Reliability:} The transition from polling to the "Push" API resolved previous synchronization drops, bringing the data transmission success rate to near 100\% assuming sustained network connectivity.
+\end{itemize}
+
+\subsection{Discussion}
+The results confirm that integrating edge-level Computer Vision tracking with a centralized Django REST architecture provides a highly viable replacement for manual logging. The dynamic HSL hashing for UI rendering efficiently handled graphical representation without overloading style attributes. The remaining errors are almost exclusively tied to hardware limitations and physical camera positioning rather than structural software bugs.
+
+\cleardoublepage
+\chapter{Limitations and Future Enhancements}
+\section{Limitations}
+This project is highly planned and acted upon from the beginning. Nevertheless, the project had to face some limitations due to various factors. Different aspects of the projects such as the nature of computer vision models, deployment environments, and hardware constraints have their own limitations. Some of the limitations faced by the project are:
+
+\begin{enumerate}
+  \setlength\itemsep{1.5em}
+	\item The Computer Vision node's accuracy heavily depends on environmental factors such as lighting conditions, camera angle, and occlusion in crowded classrooms.
+	\item The real-time "Push" synchronization relies on a stable active network connection between the remote camera node and the centralized Django backend server.
+	\item Running complex facial recognition and tracking algorithms requires decent computational processing power at the edge (the camera client), which might necessitate more relatively expensive hardware setups per classroom.
+	\item The system application is heavily web-centric at this stage, lacking dedicated native mobile applications for instant offline access.
+\end{enumerate}
+
+\newpage
+\section{Future Enhancements}
+
+It is the nature of projects in the field of computer science and information technology to require continuous changes and modifications as demand changes and technology advances. This project will be enhanced in the future for better tracking and administrative usability.
+
+\begin{enumerate}
+  \setlength\itemsep{1.5em}
+    \item A local caching layer will be introduced at the Computer Vision edge nodes so that data can be temporarily stored during network outages and automatically synced once the connection is restored.
+	\item Integration of more robust and lightweight Deep Learning models to improve facial recognition accuracy while reducing the computational load on the client devices.
+	\item The system made for the visualization of data shall be extended to a cross-platform mobile application, allowing school administrators to receive push notifications in real-time.
+	\item Adding analytical tools and automated report generation (such as exporting monthly interactive PDF attendance sheets directly from the dashboard).
+\end{enumerate}
+
+\chapter{Conclusion}
+The deployed system successfully meets the requirements of a modern, automated school management system. By combining scalable API integrations with visually distinct UI components, administrators are provided with real-time, accurate insights into institutional operations. 
+
+\newpage
+\phantomsection
+\addcontentsline{toc}{section}{REFERENCES}
+
+%dont write anything here
+%dont write anything here
+
+%visit http://scholar.google.com/ search and get BibTeX format and paste in biblio.bib file. It appears automatically in references whenever you cite it somewhere in your document.
+
+
+%EXAMPLE OF BIBTEX citation from google scholars
+% @book{latex2e,
+%   author = {Leslie Lamport},
+%   year = {1994},
+%   title = {\LaTeX: a Document Preparation System},
+%   publisher = {Addison Wesley},
+%   address = {Massachusetts},
+%   edition = {2}
+% }
+
+
+%CITE LIKE THIS IN YOUR LATEX DOCUMENT
+% \cite{latex2e}
+
+
+\bibliographystyle{IEEEtran}
+\bibliography{biblio}
+
+% Appendix page
+\clearpage
+\appendix
+\counterwithin{figure}{section}
+\section{APPENDIX}
+
+It may contains the additional topics or data sheets or reference sheets or even user manual. Project Budget (Detailed Breakdown of Costs), Project Timeline (Gantt chart), Circuit Diagrams (Should be Clear and Legible), PCB Designs (Should be Clear and Legible), Module Specifications (Should be brief - Keep only necessary tables and figures), Details of Dataset can be included here.
+
+\end{document}

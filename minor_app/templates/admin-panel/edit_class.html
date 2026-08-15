@@ -1,0 +1,48 @@
+{% extends '../base.html' %}
+
+{% block title %}Edit Class{% endblock %}
+
+{% block content %}
+
+<div class="container d-flex justify-content-center">
+    <div class="card shadow p-4" style="max-width: 500px; width: 100%;">
+        <h2 class="mb-4 text-center">Edit Class</h2>
+
+        <!-- Display Django messages -->
+        {% if messages %}
+        <div>
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <form action="{% url 'minor_app:edit_class' class_obj.id %}" method="POST">
+            {% csrf_token %}
+
+            <!-- Class Name Input -->
+            <div class="mb-3">
+                <label for="className" class="form-label">Class Name</label>
+                <input type="text" class="form-control" id="className" name="name" value="{{ class_obj.name }}" required>
+            </div>
+
+            <!-- CCTV Input -->
+            <div class="mb-3">
+                <label for="cctv" class="form-label">CCTV ID</label>
+                <input type="text" class="form-control" id="cctv" name="cctv" value="{{ class_obj.cctv }}" required>
+                <div class="form-text">Unique identifier for the classroom CCTV</div>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-primary">Update Class</button>
+                <a href="{% url 'minor_app:admin_panel' 0 %}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

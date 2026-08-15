@@ -1,0 +1,140 @@
+<style>
+    .class-card {
+        min-width: 260px;
+        max-width: 320px;
+        height: 220px;
+        border-radius: 16px;
+        background: linear-gradient(145deg, #ffffff 0%, #f1f5ff 100%);
+        box-shadow: 0 10px 25px rgba(13, 110, 253, 0.14);
+        border: 1px solid rgba(13, 110, 253, 0.18);
+        overflow: hidden;
+        position: relative;
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .class-card:hover {
+        transform: translateY(-5px) scale(1.02);
+        box-shadow: 0 14px 30px rgba(13, 110, 253, 0.2);
+    }
+
+    .class-card .action-buttons {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        z-index: 2;
+    }
+
+    .class-card .action-buttons a {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255, 255, 255, 0.9);
+        border: 1.5px solid rgba(13, 110, 253, 0.35);
+        color: #0d6efd;
+        transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+        font-size: 0.95rem;
+    }
+
+    .class-card .action-buttons a:hover {
+        background: rgba(13, 110, 253, 0.14);
+        transform: scale(1.1);
+        box-shadow: 0 4px 8px rgba(13, 110, 253, 0.2);
+    }
+
+    .class-card .action-buttons a.text-danger:hover {
+        background: rgba(220, 53, 69, 0.14);
+        color: #dc3545;
+        border-color: rgba(220, 53, 69, 0.35);
+    }
+
+    .class-link {
+        height: calc(100% - 45px);
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-decoration: none;
+        color: #0d3d91;
+        font-weight: 700;
+        font-size: 1.35rem;
+        text-align: center;
+        padding: 1rem 0.8rem;
+        transition: color 0.2s ease;
+    }
+
+    .class-link:hover {
+        color: #084298;
+    }
+
+    .classes-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+        padding: 0.5rem;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+        border: none;
+        box-shadow: 0 4px 15px rgba(13, 110, 253, 0.3);
+        font-weight: 600;
+    }
+
+    .btn-primary:hover {
+        background: linear-gradient(135deg, #0a58ca 0%, #084298 100%);
+        box-shadow: 0 6px 20px rgba(13, 110, 253, 0.4);
+    }
+
+    @media (max-width: 768px) {
+        .class-card {
+            min-width: 100%;
+            max-width: 100%;
+            height: auto;
+        }
+
+        .class-link {
+            font-size: 1.1rem;
+            height: auto;
+            padding: 1.25rem 0.8rem;
+        }
+
+        .classes-container {
+            gap: 1rem;
+        }
+    }
+</style>
+
+<a href="{% url 'minor_app:create_class' %}" class="btn btn-primary mb-4">
+    <i class="bi bi-plus-circle-fill me-2"></i>Create Class
+</a>
+<div class="classes-container">
+    {% for data in dataList %}
+    <div class="class-card card shadow">
+        <div class="action-buttons d-flex justify-content-end gap-2">
+            <a href="{% url 'minor_app:edit_class' data.id %}" class="text-primary" title="Edit Class">
+                <i class="bi bi-pencil-square"></i>
+            </a>
+            <a href="{% url 'minor_app:delete_class' data.name %}" class="text-danger" title="Delete Class" onclick="return confirm('Are you sure you want to delete this class?')">
+                <i class="bi bi-trash3-fill"></i>
+            </a>
+        </div>
+        <a href="{% url 'minor_app:admin_panel' 2 %}?class_id={{ data.id }}" class="class-link">
+            <i class="bi bi-house-door-fill mb-2" style="font-size: 2rem; color: #0d6efd;"></i>
+            {{ data.name }}
+        </a>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center py-5">
+        <i class="bi bi-inbox display-1 text-muted mb-3"></i>
+        <h4 class="text-muted">No Classes Found</h4>
+        <p class="text-muted">Create your first class to get started</p>
+        <a href="{% url 'minor_app:create_class' %}" class="btn btn-primary">
+            <i class="bi bi-plus-circle-fill me-2"></i>Create First Class
+        </a>
+    </div>
+    {% endfor %}
+</div>

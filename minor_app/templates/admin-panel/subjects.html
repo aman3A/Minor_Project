@@ -1,0 +1,212 @@
+{% extends '../base.html' %}
+
+{% block title %}Subjects Management{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+    <!-- Header Section -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-dark">
+                <i class="bi bi-book-fill text-primary me-2"></i>Subjects Management
+            </h1>
+            {% if selected_class %}
+            <p class="text-muted mt-1">
+                <i class="bi bi-funnel-fill me-1"></i>
+                Showing subjects for: <strong class="text-primary">{{ selected_class.name }}</strong>
+                <a href="{% url 'minor_app:admin_panel' 2 %}" class="btn btn-sm btn-outline-secondary ms-2">
+                    <i class="bi bi-x-circle me-1"></i>Clear Filter
+                </a>
+            </p>
+            {% else %}
+            <p class="text-muted mt-1">Manage subjects for your school</p>
+            {% endif %}
+        </div>
+        <a href="{% if selected_class %}{% url 'minor_app:create_subject' %}?class_id={{ selected_class.id }}{% else %}{% url 'minor_app:create_subject' %}{% endif %}" class="btn btn-primary btn-lg">
+            <i class="bi bi-plus-circle-fill me-2"></i>{% if selected_class %}Add Subject to {{ selected_class.name }}{% else %}Create Subject{% endif %}
+        </a>
+    </div>
+
+    <!-- Subjects Grid -->
+    <div class="row g-4">
+        {% for data in dataList %}
+        <div class="col-xl-3 col-lg-4 col-md-6">
+            <div class="card subject-card h-100 shadow-sm border-0">
+                <div class="card-header bg-gradient-primary text-white d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-book-half me-2"></i>{{ data.name }}
+                    </h5>
+                    <div class="dropdown">
+                        <button class="btn btn-sm btn-outline-light dropdown-toggle" type="button" id="dropdownMenuButton{{ data.id }}">
+                            <i class="bi bi-three-dots-vertical"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownMenuButton{{ data.id }}">
+                            <li>
+                                <a class="dropdown-item" href="{% url 'minor_app:edit_subject' data.id %}{% if selected_class %}?class_id={{ selected_class.id }}{% endif %}">
+                                    <i class="bi bi-pencil-square text-primary me-2"></i>Edit Subject
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item text-danger" href="{% url 'minor_app:delete_subject' data.id %}{% if selected_class %}?class_id={{ selected_class.id }}{% endif %}"
+                                   onclick="return confirm('Are you sure you want to delete the subject \"{{ data.name }}\"?')">
+                                    <i class="bi bi-trash3-fill me-2"></i>Delete Subject
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="card-body d-flex flex-column">
+                    <div class="subject-info flex-grow-1">
+                        <div class="info-item mb-3">
+                            <i class="bi bi-house-door-fill text-warning me-2"></i>
+                            <span class="fw-semibold">Class:</span>
+                            <span class="badge bg-warning text-dark">{{ data.grade.name }}</span>
+                        </div>
+                        <div class="info-item mb-3">
+                            <i class="bi bi-clock-fill text-success me-2"></i>
+                            <span class="fw-semibold">Credits:</span>
+                            <span class="badge bg-success">{{ data.credit_hour }}</span>
+                        </div>
+                        <div class="info-item">
+                            <i class="bi bi-person-fill text-info me-2"></i>
+                            <span class="fw-semibold">Teacher:</span>
+                            {% if data.Teacher %}
+                            <span class="badge bg-info text-dark">{{ data.Teacher.name }}</span>
+                            {% else %}
+                            <span class="badge bg-secondary">Not Assigned</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-light">
+                    <small class="text-muted">
+                        <i class="bi bi-info-circle me-1"></i>Subject ID: {{ data.id }}
+                    </small>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="text-center py-5">
+                <i class="bi bi-book display-1 text-muted mb-3"></i>
+                <h4 class="text-muted">No Subjects Found</h4>
+                <p class="text-muted">Start by creating your first subject</p>
+                <a href="{% url 'minor_app:create_subject' %}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle-fill me-2"></i>Create First Subject
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+.subject-card {
+    transition: all 0.3s ease;
+    border-radius: 15px;
+    overflow: visible;
+}
+
+.subject-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15) !important;
+}
+
+.bg-gradient-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.card-header {
+    border: none;
+    padding: 1rem 1.25rem;
+}
+
+.card-body {
+    padding: 1.25rem;
+}
+
+.info-item {
+    display: flex;
+    align-items: center;
+    font-size: 0.9rem;
+}
+
+.badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.btn-outline-light:hover {
+    background-color: rgba(255,255,255,0.2);
+    border-color: rgba(255,255,255,0.5);
+}
+
+.dropdown {
+    position: relative;
+}
+
+.dropdown-menu {
+    border: 1px solid #dee2e6;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    z-index: 1050;
+    position: absolute;
+    min-width: 160px;
+    background-color: white;
+    display: none;
+    right: 0;
+    top: 100%;
+}
+
+.dropdown-menu.show {
+    display: block !important;
+}
+
+@media (max-width: 768px) {
+    .subject-card {
+        margin-bottom: 1rem;
+    }
+
+    .card-header h5 {
+        font-size: 1rem;
+    }
+}
+</style>
+
+<script>
+// Simple dropdown toggle without Bootstrap JS initialization
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('Setting up manual dropdown toggles...');
+
+    // Handle dropdown clicks manually
+    document.addEventListener('click', function(e) {
+        const dropdownToggle = e.target.closest('.dropdown-toggle');
+        if (dropdownToggle) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            const dropdown = dropdownToggle.closest('.dropdown');
+            const menu = dropdown.querySelector('.dropdown-menu');
+
+            // Close all other dropdowns
+            document.querySelectorAll('.dropdown-menu.show').forEach(function(openMenu) {
+                if (openMenu !== menu) {
+                    openMenu.classList.remove('show');
+                }
+            });
+
+            // Toggle this dropdown
+            menu.classList.toggle('show');
+            console.log('Toggled dropdown, menu show class:', menu.classList.contains('show'));
+        } else {
+            // Close all dropdowns when clicking outside
+            document.querySelectorAll('.dropdown-menu.show').forEach(function(openMenu) {
+                openMenu.classList.remove('show');
+            });
+        }
+    });
+});
+</script>
+
+{% endblock %}

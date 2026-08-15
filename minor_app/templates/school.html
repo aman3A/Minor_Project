@@ -1,0 +1,943 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}School Profile{% endblock %}
+
+{% block style %}
+<link rel="stylesheet" href="{% static 'css/school.css' %}">
+<link rel="stylesheet" href="{% static 'css/calendar.css' %}">
+<style>
+/* Current date style (forces primary color even if cached) */
+.calendar-day.today, .today {
+    background-color: #0d6efd !important;
+    color: white !important;
+    border-color: #0d6efd !important;
+}
+/* Different color for days the teacher was present */
+.calendar-day.present-day, .calendar-day.present-day.today {
+    background-color: #28a745 !important;
+    color: white !important;
+    font-weight: bold;
+    border-radius: 5px;
+    box-shadow: 0px 4px 6px rgba(40, 167, 69, 0.4) !important;
+    border: 2px solid #218838 !important;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="header d-flex justify-content-between align-items-center p-3">
+
+    <!-- Home Icon -->
+    <a href="{% url 'minor_app:home' %}" class="home-icon" title="Go to Home">
+        <i class="bi bi-house-door-fill"></i>
+    </a>
+
+    <!-- School Info -->
+    <div class="school-info-header d-flex flex-column align-items-center">
+        <div class="school-name fw-bold">{{ school.name }}</div>
+        <small class="school-address">{{ school.address }}</small>
+    </div>
+
+    <!-- Menu -->
+    <div class="profile-icon-section">
+        {% if user.is_authenticated and school.user == user %}
+        <div class="dropdown">
+            <button class="btn btn-light rounded-circle shadow-sm p-2" type="button" data-bs-toggle="dropdown"
+                aria-expanded="false">
+                <i class="bi bi-gear-fill"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-lg">
+                <li><a class="dropdown-item" href="{% url 'minor_app:admin_panel' 0 %}"><i
+                            class="bi bi-speedometer2 me-2 text-primary"></i>Admin Panel</a></li>
+                <li><a class="dropdown-item" href="#"><i class="bi bi-gear me-2 text-warning"></i>Settings</a></li>
+                <li><a class="dropdown-item" href="#"><i class="bi bi-person me-2 text-info"></i>Profile</a></li>
+                <li>
+                    <hr class="dropdown-divider">
+                </li>
+                <li><a class="dropdown-item text-danger" href="{% url 'account:logout' %}"><i
+                            class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+            </ul>
+        </div>
+        {% else %}
+        <a href="{% url 'account:login_view' %}" class="btn btn-outline-primary rounded-pill btn-sm shadow-sm" title="Sign In as Admin">
+            <i class="bi bi-box-arrow-in-right"></i> Login
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="main-container d-flex justify-content-between my-2">
+
+    <!-- Sidebar -->
+    <div class="sidebar d-flex flex-column align-items-center p-3">
+        <!-- Quick Actions
+        <div class="quick-actions mb-3 w-100">
+            <a href="{% url 'minor_app:admin_panel' 0 %}" class="btn btn-sm btn-outline-primary w-100 mb-2">
+                <i class="bi bi-plus-circle me-2"></i>Manage Classes
+            </a>
+            <a href="{% url 'minor_app:admin_panel' 1 %}" class="btn btn-sm btn-outline-info w-100 mb-2">
+                <i class="bi bi-person-plus me-2"></i>Manage Teachers
+            </a>
+            <a href="{% url 'minor_app:admin_panel' 2 %}" class="btn btn-sm btn-outline-success w-100">
+                <i class="bi bi-book-plus me-2"></i>Manage Subjects
+            </a>
+        </div>
+        <hr class="w-100"> -->
+
+        <!-- Class Filter -->
+        <div class="class-filter w-100">
+            <div class="dropdown w-100 mb-3">
+                <button class="btn btn-primary dropdown-toggle w-100" type="button" data-bs-toggle="dropdown"
+                    aria-expanded="false">
+                    <i class="bi bi-list me-2"></i>Filter by Class
+                </button>
+                <ul class="dropdown-menu w-100">
+                    <li><a class="dropdown-item" href="{% if school %}{% url 'minor_app:school_detail' school.id %}{% else %}{% url 'minor_app:school' %}{% endif %}"><i
+                                class="bi bi-x-circle me-2"></i>View All Classes</a></li>
+                    <li>
+                        <hr class="dropdown-divider">
+                    </li>
+                    {% for class in classes %}
+                    <li><a class="dropdown-item" href="{% if school %}{% url 'minor_app:school_detail' school.id %}{% else %}{% url 'minor_app:school' %}{% endif %}?class_id={{ class.id }}"><i
+                                class="bi bi-book me-2"></i>{{ class.name }}</a></li>
+                    {% empty %}
+                    <li><span class="dropdown-item text-muted">No classes in the school</span></li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+        <hr class="w-100">
+
+        <!-- Selected Class Info -->
+        <div class="selected-class-info w-100">
+            {% if selected_class %}
+            <div class="alert alert-primary py-2 px-3 mb-3" role="alert">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <i class="bi bi-check-circle me-2"></i>
+                        <strong>{{ selected_class.name }}</strong>
+                    </div>
+                    <a href="{% if school %}{% url 'minor_app:school_detail' school.id %}{% else %}{% url 'minor_app:school' %}{% endif %}" class="btn btn-sm btn-outline-secondary"
+                        title="Clear filter">
+                        <i class="bi bi-x"></i>
+                    </a>
+                </div>
+            </div>
+            {% else %}
+            <div class="alert alert-light text-center py-2 px-3 mb-3">
+                <i class="bi bi-info-circle me-2"></i>
+                <small>Select a class to filter</small>
+            </div>
+            {% endif %}
+
+            <!-- Class List -->
+            <div class="class-list d-flex flex-column gap-2">
+                {% for class in classes %}
+                <a class="list-item fw-bold {% if selected_class and selected_class.id == class.id %}active{% endif %}"
+                    href="{% if school %}{% url 'minor_app:school_detail' school.id %}{% else %}{% url 'minor_app:school' %}{% endif %}?class_id={{ class.id }}">
+                    <i class="bi bi-house-door me-2"></i>
+                    <span>{{ class.name }}</span>
+                    {% if selected_class and selected_class.id == class.id %}
+                    <i class="bi bi-check2 ms-auto text-success"></i>
+                    {% endif %}
+                </a>
+                {% empty %}
+                <p class="text-muted text-center py-3">No classes in the school</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="content-area">
+
+        <!-- Subject Filter & Search
+        {% if selected_class %}
+        <div class="subject-filter-section mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h5 class="mb-0">
+                        <i class="bi bi-book-fill me-2 text-primary"></i>
+                        <span class="fw-bold">{{ selected_class.name }}</span>
+                        <span class="badge bg-primary ms-2">{{ subjects.count }} Subjects</span>
+                    </h5>
+                </div>
+                <div class="subject-search-box">
+                    <input type="text" class="form-control form-control-sm" id="subjectSearch"
+                        placeholder="Search subjects..." style="border-radius: 20px; padding: 8px 15px;">
+                </div>
+            </div>
+        </div>
+        {% endif %} -->
+
+        <!-- Subject Navbar -->
+        <div class="subject-navbar">
+            {% if subjects %}
+            <div class="subject-navbar-content d-flex gap-2 flex-wrap">
+                {% for subject in subjects %}
+                <a class="subject-item btn btn-outline-primary btn-sm fw-bold subject-link"
+                    href="#subject-{{ subject.id }}" data-subject-id="{{ subject.id }}"
+                    data-subject-name="{{ subject.name }}" data-subject-credits="{{ subject.credit_hour }}"
+                    data-subject-searchable="{{ subject.name|lower }}" {% if subject.Teacher %}
+                    data-teacher-id="{{ subject.Teacher.id }}" data-teacher-name="{{ subject.Teacher.name }}"
+                    data-teacher-email="{{ subject.Teacher.email }}" data-teacher-phone="{{ subject.Teacher.phone }}"
+                    data-teacher-address="{{ subject.Teacher.address }}"
+                    data-teacher-img="{% if subject.Teacher.img %}{{ subject.Teacher.img.url }}{% endif %}"
+                    data-teacher-whatsapp="{{ subject.Teacher.whatsapp }}"
+                    data-teacher-facebook="{{ subject.Teacher.facebook }}"
+                    data-teacher-linkedin="{{ subject.Teacher.linkedin }}" {% endif %}>
+                    <i class="bi bi-book me-1"></i>
+                    <span class="subject-name">{{ subject.name }}</span>
+                    {% if subject.Teacher %}
+                    <span class="badge bg-info ms-1">{{ subject.Teacher.name|truncatewords:2 }}</span>
+                    {% endif %}
+                </a>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-4">
+                <i class="bi bi-inbox text-muted" style="font-size: 2.5rem; opacity: 0.5;"></i>
+                <p class="text-muted mt-2 mb-0">
+                    {% if selected_class %}
+                    No subjects available for <strong>{{ selected_class.name }}</strong>
+                    {% else %}
+                    Select a class to view subjects
+                    {% endif %}
+                </p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Subjects Detail Section
+        {% if selected_class and subjects %}
+        <div class="subjects-detail-section p-3">
+            <h5 class="mb-3">
+                <i class="bi bi-book-fill me-2"></i>
+                Subjects in <strong>{{ selected_class.name }}</strong>
+            </h5>
+            <div class="row g-3">
+                {% for subject in subjects %}
+                <div class="col-lg-4 col-md-6">
+                    <div class="card subject-detail-card shadow-sm border-0 h-100">
+                        <div class="card-header bg-gradient text-white">
+                            <h6 class="card-title mb-0">
+                                <i class="bi bi-book-half me-2"></i>{{ subject.name }}
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="subject-info mb-3">
+                                <label class="text-muted mb-1">
+                                    <i class="bi bi-credit-card me-1"></i>Credit Hours:
+                                </label>
+                                <div class="badge bg-success">{{ subject.credit_hour }} hrs</div>
+                            </div>
+
+                            <div class="teacher-info">
+                                <label class="text-muted mb-2">
+                                    <i class="bi bi-person-fill me-1"></i>Assigned Teacher:
+                                </label>
+                                {% if subject.Teacher %}
+                                <div class="d-flex align-items-center gap-2">
+                                    {% if subject.Teacher.img %}
+                                    <img src="{{ subject.Teacher.img.url }}" alt="{{ subject.Teacher.name }}"
+                                        class="rounded-circle" style="width: 40px; height: 40px; object-fit: cover;">
+                                    {% else %}
+                                    <div class="rounded-circle d-flex align-items-center justify-content-center"
+                                        style="width: 40px; height: 40px; background-color: #e9ecef;">
+                                        <i class="bi bi-person-fill text-muted"></i>
+                                    </div>
+                                    {% endif %}
+                                    <div>
+                                        <div class="fw-bold">{{ subject.Teacher.name }}</div>
+                                        <small class="text-muted">{{ subject.Teacher.email }}</small>
+                                    </div>
+                                </div>
+                                {% if subject.Teacher.phone %}
+                                <div class="mt-2">
+                                    <small class="text-muted">
+                                        <i class="bi bi-telephone me-1"></i>{{ subject.Teacher.phone }}
+                                    </small>
+                                </div>
+                                {% endif %}
+                                {% else %}
+                                <div class="badge bg-warning text-dark">
+                                    <i class="bi bi-exclamation-circle me-1"></i>Not Assigned
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %} -->
+        
+        <!-- Daily Performance Toast Card -->
+        <div class="card shadow border-info mb-4" id="dailyTimeCard" style="display: none; background: linear-gradient(to right, #f8f9fa, #ffffff);">
+            <div class="card-body p-3 d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="bg-info bg-opacity-10 p-2 rounded-circle">
+                        <i class="bi bi-clock-history fs-4 text-info"></i>
+                    </div>
+                    <div>
+                        <h6 class="mb-1 fw-bold text-dark" id="dailyTimeTitle">Selected Date</h6>
+                        <div class="d-flex gap-3 align-items-center">
+                            <span class="text-primary fw-bold" id="dailyTimeDuration" style="font-size: 1.1rem;">0h 0m 0s</span>
+                            <span class="badge bg-secondary" id="dailyTimeStatus">No records</span>
+                        </div>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" aria-label="Close" onclick="document.getElementById('dailyTimeCard').style.display='none'"></button>
+            </div>
+        </div>
+
+        <!-- Teacher Card and Calendar Container -->
+        <div class="teacher-calendar-row d-flex gap-5 align-items-center my-3">
+            <!-- Calendar -->
+            <div class="calendar-card card shadow" id="calendarSection">
+                <!-- Calendar will be rendered here -->
+            </div>
+
+            <!-- Teacher Card -->
+            <div class="teacher-card card shadow" id="teacherCard">
+                <div class="teacher-info d-flex gap-4 align-items-start p-4">
+                    <div class="image flex-shrink-0">
+                        <img id="teacherImage" src="" alt="Teacher" class="teacher-photo rounded-circle"
+                            style="width: 160px; height: 160px; object-fit: cover; display: none; border: 4px solid white; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
+                    </div>
+
+                    <div class="teacher-details flex-grow-1">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div>
+                                <h6 class="mb-0 fw-bold text-dark">
+                                    <i class="bi bi-person-circle me-2 text-primary"></i>
+                                    <span id="teacherName">{{ teacher.name|default:"Not Assigned" }}</span>
+                                </h6>
+                            </div>
+                            <div class="status-badge">
+                                <span class="badge bg-success">
+                                    <i class="bi bi-circle-fill me-1"></i>Active
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="contact-info">
+                            <div class="mb-2">
+                                <i class="bi bi-telephone me-2 text-info"></i>
+                                <small><strong>Phone:</strong> <span id="teacherPhone">{{ teacher.phone|default:"Not
+                                        Provided" }}</span></small>
+                            </div>
+                            <div class="mb-2">
+                                <i class="bi bi-envelope me-2 text-warning"></i>
+                                <small><strong>Email:</strong> <span id="teacherEmail">{{ teacher.email|default:"Not
+                                        Provided" }}</span></small>
+                            </div>
+                            <div class="mb-3">
+                                <i class="bi bi-geo-alt me-2 text-danger"></i>
+                                <small><strong>Address:</strong> <span id="teacherAddress">{{
+                                        teacher.address|default:"Not Provided" }}</span></small>
+                            </div>
+                        </div>
+
+                        <div class="subjects-section mb-3">
+                            <small class="d-block mb-2">
+                                <i class="bi bi-mortarboard me-2 text-secondary"></i>
+                                <strong>Subject:</strong>
+                                <span id="teacherSubject" class="ms-2 badge bg-primary">
+                                    {% if teacher %}{{ teacher.name }}{% endif %}
+                                </span>
+                            </small>
+                        </div>
+
+                        <div class="social-links" id="socialLinks">
+                            {% if teacher.whatsapp %}
+                            <a href="{{ teacher.whatsapp }}" target="_blank" title="WhatsApp">
+                                <i class="bi bi-whatsapp"
+                                    style="font-size: 20px; color: #25D366; margin-right: 10px;"></i>
+                            </a>
+                            {% endif %}
+                            {% if teacher.facebook %}
+                            <a href="{{ teacher.facebook }}" target="_blank" title="Facebook">
+                                <i class="bi bi-facebook"
+                                    style="font-size: 20px; color: #1877F2; margin-right: 10px;"></i>
+                            </a>
+                            {% endif %}
+                            {% if teacher.linkedin %}
+                            <a href="{{ teacher.linkedin }}" target="_blank" title="LinkedIn">
+                                <i class="bi bi-linkedin" style="font-size: 20px; color: #0A66C2;"></i>
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="month-performance d-flex justify-content-around align-items-center border-top px-4 py-3">
+                    <div class="absent-stat">
+                        <i class="bi bi-x-circle text-danger me-2"></i>
+                        <small><strong>Absent:</strong> <span id="statAbsent">0</span></small>
+                    </div>
+                    <div class="present-stat">
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        <small><strong>Present:</strong> <span id="statPresent">0</span></small>
+                    </div>
+                    <div class="holiday-stat">
+                        <i class="bi bi-calendar-event text-warning me-2"></i>  
+                        <small><strong>Holiday:</strong> <span id="statHoliday">0</span></small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Performance overview Section -->
+        <div class="card shadow-sm mt-4" id="yearlyPerformanceCard" style="display: none;">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center">
+                    <h6 class="mb-0"><i class="bi bi-bar-chart-fill me-2"></i>Overall Teaching Performance (Year-Wise)</h6>
+                </div>
+            </div>
+            <div class="card-body px-4 py-2" id="yearlyPerformanceGrid">
+                <!-- Populated via JS -->
+            </div>
+        </div>
+
+</div>
+
+</main>
+
+</div>
+
+<script>
+    // Load attendance data passed from Django view
+    const attendanceData = {{ attendance_data|safe }};
+    const monthlyPerformance = {{ monthly_performance|safe }};
+    const dailyPerformance = {{ daily_performance|safe }};
+    let currentTeacherSubjectKey = null;
+    let currentSubjectCredits = 0;
+    let calendarCurrentDate = new Date();
+
+    // Handle subject click to show teacher info
+    document.querySelectorAll('.subject-link').forEach(link => {
+        link.addEventListener('click', function (e) {
+            e.preventDefault();
+
+            // Get teacher data from data attributes
+            const teacherId = this.getAttribute('data-teacher-id');
+            const teacherName = this.getAttribute('data-teacher-name');
+            const teacherEmail = this.getAttribute('data-teacher-email');
+            const teacherPhone = this.getAttribute('data-teacher-phone');
+            const teacherAddress = this.getAttribute('data-teacher-address');
+            const teacherImg = this.getAttribute('data-teacher-img');
+            const teacherWhatsapp = this.getAttribute('data-teacher-whatsapp');
+            const teacherFacebook = this.getAttribute('data-teacher-facebook');
+            const teacherLinkedin = this.getAttribute('data-teacher-linkedin');
+            const subjectName = this.getAttribute('data-subject-name');
+            const subjectId = this.getAttribute('data-subject-id');            const subjectCreditsRaw = this.getAttribute('data-subject-credits');
+
+            currentSubjectCredits = parseInt(subjectCreditsRaw) || 0;
+            // Set current key for calendar highlighting
+            if (teacherId && subjectId) {
+                currentTeacherSubjectKey = teacherId + '_' + subjectId;
+            } else {
+                currentTeacherSubjectKey = null;
+            }
+
+            // Update teacher card
+            if (teacherId) {
+                // Update text fields
+                document.getElementById('teacherName').textContent = teacherName || 'Not Assigned';
+                document.getElementById('teacherEmail').textContent = teacherEmail || 'Not Provided';
+                document.getElementById('teacherPhone').textContent = teacherPhone || 'Not Provided';
+                document.getElementById('teacherAddress').textContent = teacherAddress || 'Not Provided';
+                document.getElementById('teacherSubject').textContent = subjectName;
+
+                // Update teacher image
+                const teacherImage = document.getElementById('teacherImage');
+                const teacherImagePlaceholder = document.getElementById('teacherImagePlaceholder');
+
+                if (teacherImg) {
+                    if (teacherImage) {
+                        teacherImage.src = teacherImg;
+                        teacherImage.style.display = 'block';
+                    }
+                    if (teacherImagePlaceholder) teacherImagePlaceholder.style.display = 'none';
+                } else {
+                    if (teacherImage) teacherImage.style.display = 'none';
+                    if (teacherImagePlaceholder) teacherImagePlaceholder.style.display = 'flex';
+                }
+
+                // Update social links
+                const socialLinks = document.getElementById('socialLinks');
+                socialLinks.innerHTML = '';
+
+                if (teacherWhatsapp) {
+                    socialLinks.innerHTML += `
+                    <a href="${teacherWhatsapp}" target="_blank" class="social-link whatsapp d-flex align-items-center justify-content-center rounded-circle" title="WhatsApp">
+                        <i class="bi bi-whatsapp" style="font-size: 20px; color: #25D366;"></i>
+                    </a>
+                `;
+                }
+                if (teacherFacebook) {
+                    socialLinks.innerHTML += `
+                    <a href="${teacherFacebook}" target="_blank" class="social-link facebook d-flex align-items-center justify-content-center rounded-circle" title="Facebook">
+                        <i class="bi bi-facebook" style="font-size: 20px; color: #1877F2;"></i>
+                    </a>
+                `;
+                }
+                if (teacherLinkedin) {
+                    socialLinks.innerHTML += `
+                    <a href="${teacherLinkedin}" target="_blank" class="social-link linkedin d-flex align-items-center justify-content-center rounded-circle" title="LinkedIn">
+                        <i class="bi bi-linkedin" style="font-size: 20px; color: #0A66C2;"></i>
+                    </a>
+                `;
+                }
+
+                // Add animation effect
+                document.getElementById('teacherCard').style.animation = 'none';
+                setTimeout(() => {
+                    document.getElementById('teacherCard').style.animation = 'fadeInUp 0.3s ease-out';
+                }, 10);
+
+                // Highlight active subject
+                document.querySelectorAll('.subject-link').forEach(item => {
+                    item.classList.remove('active');
+                });
+                this.classList.add('active');
+
+                // Re-render calendar with new attendance data
+                initializeCalendar();
+            }
+        });
+    });
+
+    // Handle subject search/filter
+    const subjectSearchInput = document.getElementById('subjectSearch');
+    if (subjectSearchInput) {
+        subjectSearchInput.addEventListener('input', function () {
+            const searchTerm = this.value.toLowerCase().trim();
+            const subjectItems = document.querySelectorAll('.subject-link');
+            let visibleCount = 0;
+
+            subjectItems.forEach(item => {
+                const subjectName = item.getAttribute('data-subject-name').toLowerCase();
+                const teacherName = (item.getAttribute('data-teacher-name') || '').toLowerCase();
+
+                if (subjectName.includes(searchTerm) || teacherName.includes(searchTerm)) {
+                    item.style.display = 'inline-flex';
+                    visibleCount++;
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+
+            // Show/hide "no results" message if needed
+            const navbar = document.querySelector('.subject-navbar-content');
+            if (navbar) {
+                let noResultsMsg = navbar.querySelector('.no-results-message');
+                if (visibleCount === 0 && searchTerm.length > 0) {
+                    if (!noResultsMsg) {
+                        noResultsMsg = document.createElement('div');
+                        noResultsMsg.className = 'no-results-message text-muted w-100 text-center py-3';
+                        noResultsMsg.innerHTML = '<i class="bi bi-search me-2"></i>No subjects found for "' + searchTerm + '"';
+                        navbar.appendChild(noResultsMsg);
+                    }
+                } else if (noResultsMsg) {
+                    noResultsMsg.remove();
+                }
+            }
+        });
+    }
+
+    let windowCalendarInstance = null;
+
+    function initializeCalendar() {
+        windowCalendarInstance = new SimpleCalendar('calendarSection');
+    }
+
+    // Auto-load first subject on page load
+    function loadFirstSubject() {
+        const firstSubject = document.querySelector('.subject-link');
+        if (firstSubject) {
+            firstSubject.click();
+        } else {
+             // If no subject, just initialize the calendar
+            initializeCalendar();
+        }
+    }
+
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', function () {
+        const perfYearSelect = document.getElementById('perfYearSelect');
+        if (perfYearSelect) {
+            perfYearSelect.addEventListener('change', function(e) {
+                if (windowCalendarInstance) {
+                    const newYear = parseInt(this.value);
+                    if (!isNaN(newYear)) {
+                        windowCalendarInstance.currentDate.setFullYear(newYear);
+                        calendarCurrentDate.setFullYear(newYear);
+                        windowCalendarInstance.render();
+                        windowCalendarInstance.attachEventListeners();
+                    }
+                }
+            });
+        }
+        
+        loadFirstSubject();
+    });
+
+    // ===== IMPROVED CALENDAR IMPLEMENTATION =====
+    class SimpleCalendar {
+        constructor(containerId) {
+            this.container = document.getElementById(containerId);
+            this.currentDate = new Date(calendarCurrentDate); // use the globally stored date
+            this.monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
+                'July', 'August', 'September', 'October', 'November', 'December'];
+            this.weekDays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            this.render();
+            this.attachEventListeners();
+        }
+
+        render() {
+            const year = this.currentDate.getFullYear();
+            const month = this.currentDate.getMonth();
+
+            let html = `
+                <div class="calendar-container">
+                    <div class="calendar-header">
+                        <button class="calendar-nav-button" data-action="prev" title="Previous month">
+                            <i class="bi bi-chevron-left"></i>
+                        </button>
+                        <h2 class="calendar-title d-flex gap-2">
+                            <select class="form-select form-select-sm border-0 fw-bold calendar-month-select" style="width: auto; box-shadow: none; cursor: pointer; font-size: 1.2rem; background-color: transparent;">
+                                ${this.monthNames.map((mName, i) => `<option value="${i}" ${i === month ? 'selected' : ''}>${mName}</option>`).join('')}
+                            </select>
+                            <select class="form-select form-select-sm border-0 fw-bold calendar-year-select" style="width: auto; box-shadow: none; cursor: pointer; font-size: 1.2rem; background-color: transparent;">
+                                ${Array.from({length: 10}, (_, i) => year - 5 + i).map(y => `<option value="${y}" ${y === year ? 'selected' : ''}>${y}</option>`).join('')}
+                            </select>
+                        </h2>
+                        <button class="calendar-nav-button" data-action="next" title="Next month">
+                            <i class="bi bi-chevron-right"></i>
+                        </button>
+                    </div>
+
+                    <div class="calendar-weekdays">
+                        ${this.weekDays.map(day => `<div class="calendar-weekday">${day}</div>`).join('')}
+                    </div>
+
+                    <div class="calendar-grid">
+                        ${this.generateDays()}
+                    </div>
+                </div>
+            `;
+
+            this.container.innerHTML = html;
+            this.updateStats();
+        }
+
+        updateStats() {
+            const year = this.currentDate.getFullYear();
+            const month = this.currentDate.getMonth();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const today = new Date();
+
+            let present = 0;
+            let absent = 0;
+            let holiday = 0;
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const date = new Date(year, month, day);
+                const isHoliday = date.getDay() === 6; // Saturdays as holidays
+
+                if (isHoliday) holiday++;
+
+                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                let isPresent = false;
+                if (currentTeacherSubjectKey && attendanceData[currentTeacherSubjectKey]) {
+                    isPresent = attendanceData[currentTeacherSubjectKey].includes(dateStr);
+                }
+
+                if (isPresent) {
+                    present++;
+                } else if (!isHoliday) {
+                    const isPastOrToday = year < today.getFullYear() || 
+                                        (year === today.getFullYear() && month < today.getMonth()) || 
+                                        (year === today.getFullYear() && month === today.getMonth() && day <= today.getDate());
+                    if (isPastOrToday) {
+                        absent++;
+                    }
+                }
+            }
+
+            const elPresent = document.getElementById('statPresent');
+            const elAbsent = document.getElementById('statAbsent');
+            const elHoliday = document.getElementById('statHoliday');
+
+            if (elPresent) elPresent.textContent = present;
+            if (elAbsent) elAbsent.textContent = absent;
+            if (elHoliday) elHoliday.textContent = holiday;
+
+            this.updateYearlyPerformanceGrid();
+        }
+
+updateYearlyPerformanceGrid() {
+            const grid = document.getElementById('yearlyPerformanceGrid');
+            const container = document.getElementById('yearlyPerformanceCard');
+
+            if (!currentTeacherSubjectKey || !monthlyPerformance[currentTeacherSubjectKey]) {
+                container.style.display = 'none';
+                return;
+            }
+
+            container.style.display = 'block';
+
+            let availableYearsStr = Object.keys(monthlyPerformance[currentTeacherSubjectKey]);
+            availableYearsStr.sort((a, b) => b - a); // descending
+
+            let allYearsHtml = '';
+
+            availableYearsStr.forEach(yearStr => {
+                const teacherMonthlyPerf = monthlyPerformance[currentTeacherSubjectKey][yearStr] || {};
+                let gridHtml = '';
+                let totalYearlySeconds = 0;
+
+                this.monthNames.forEach((mName, index) => {
+                    const monthStr = String(index + 1).padStart(2, '0');
+                    const totalSeconds = teacherMonthlyPerf[monthStr] || 0;
+                    totalYearlySeconds += totalSeconds;
+
+                    // Convert sec to hours/min
+                    const hours = Math.floor(totalSeconds / 3600);
+                    const minutes = Math.floor((totalSeconds % 3600) / 60);
+                    const timeString = totalSeconds > 0 ? `${hours}h ${minutes}m` : '-';
+                    const hasDataClass = totalSeconds > 0 ? 'bg-success text-white' : 'bg-light text-muted';
+                    const hasDataShadow = totalSeconds > 0 ? 'shadow-sm' : '';
+
+                    gridHtml += `
+                        <div class="col-lg-2 col-md-3 col-sm-4 col-6 mb-3">
+                            <div class="card ${hasDataShadow} h-100 border ${hasDataClass}" style="border-radius: 8px;">
+                                <div class="px-2 py-1 border-bottom" style="background: rgba(0,0,0,0.05);">
+                                    <small class="text-uppercase" style="font-size: 0.65rem; opacity: 0.8;">Month</small>
+                                    <div class="fw-bold fs-6">${mName.substring(0, 3)}</div>
+                                </div>
+                                <div class="px-2 py-2">
+                                    <small class="text-uppercase" style="font-size: 0.65rem; opacity: 0.8;">Teaching Time</small>
+                                    <div class="fw-bold"><i class="bi bi-clock-history me-1"></i>${timeString}</div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                const yHours = Math.floor(totalYearlySeconds / 3600);
+                const yMinutes = Math.floor((totalYearlySeconds % 3600) / 60);
+                const yTimeString = totalYearlySeconds > 0 ? `${yHours}h ${yMinutes}m` : '0h 0m';
+                
+                let badgeClass = 'bg-warning text-dark';
+                let checkIcon = '';
+                if (yHours >= currentSubjectCredits && currentSubjectCredits > 0) {
+                    badgeClass = 'bg-success text-white';
+                    checkIcon = ' <i class="bi bi-check-circle-fill ms-1" title="Target reached"></i>';
+                }
+
+                allYearsHtml += `
+                    <div class="year-block mt-4 mb-5 p-4 border rounded shadow-sm bg-white">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h5 class="fw-bold text-primary mb-0"><i class="bi bi-calendar-check me-2"></i>Year: ${yearStr}</h5>
+                            <div class="text-end">
+                                <small class="text-muted d-block mb-1">Total vs Target (${currentSubjectCredits}h)</small>
+                                <span class="badge ${badgeClass} fs-6 border px-3 py-2 shadow-sm rounded-pill">${yTimeString} / ${currentSubjectCredits}h ${checkIcon}</span>
+                            </div>
+                        </div>
+                        <div class="row text-center">
+                            ${gridHtml}
+                        </div>
+                    </div>
+                `;
+            });
+
+            if (availableYearsStr.length === 0) {
+                allYearsHtml = '<div class="text-center text-muted py-4">No records found.</div>';
+            }
+
+            if (grid) grid.innerHTML = allYearsHtml;
+        }
+
+        generateDays() {
+            const year = this.currentDate.getFullYear();
+            const month = this.currentDate.getMonth();
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const daysInPrevMonth = new Date(year, month, 0).getDate();
+            const today = new Date();
+
+            let daysHtml = '';
+
+            // Previous month days
+            for (let i = firstDay - 1; i >= 0; i--) {
+                const pMonth = month === 0 ? 11 : month - 1;
+                const pYear = month === 0 ? year - 1 : year;
+                const pDay = daysInPrevMonth - i;
+                const pDateStr = `${pYear}-${String(pMonth + 1).padStart(2, '0')}-${String(pDay).padStart(2, '0')}`;
+                
+                let pClass = 'calendar-day other-month';
+                if (currentTeacherSubjectKey && attendanceData[currentTeacherSubjectKey]) {
+                    if (attendanceData[currentTeacherSubjectKey].includes(pDateStr)) {
+                        pClass += ' present-day';
+                    }
+                }
+                daysHtml += `<div class="${pClass}" data-date="${pDateStr}">${pDay}</div>`;
+            }
+
+            // Current month days
+            for (let day = 1; day <= daysInMonth; day++) {
+                const isToday = day === today.getDate() &&
+                    month === today.getMonth() &&
+                    year === today.getFullYear();
+
+                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                let className = isToday ? 'calendar-day today' : 'calendar-day';
+                
+                // Add 'present-day' class if the teacher attended this subject on this date
+                if (currentTeacherSubjectKey && attendanceData[currentTeacherSubjectKey]) {
+                    if (attendanceData[currentTeacherSubjectKey].includes(dateStr)) {
+                        className += ' present-day';
+                    }
+                }
+                
+                // Add holiday class
+                const date = new Date(year, month, day);
+                const isHoliday = date.getDay() === 6; // Saturdays are holidays
+                if (isHoliday && !className.includes('present-day')) {
+                    className += ' text-danger'; // Make day number red for holiday
+                }
+
+                daysHtml += `<div class="${className}" data-date="${dateStr}">${day}</div>`;
+            }
+
+            // Next month days
+            const totalCells = firstDay + daysInMonth;
+            const remainingCells = totalCells % 7 === 0 ? 0 : 7 - (totalCells % 7);
+            for (let day = 1; day <= remainingCells; day++) {
+                const nMonth = month === 11 ? 0 : month + 1;
+                const nYear = month === 11 ? year + 1 : year;
+                const nDateStr = `${nYear}-${String(nMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                
+                let nClass = 'calendar-day other-month';
+                if (currentTeacherSubjectKey && attendanceData[currentTeacherSubjectKey]) {
+                    if (attendanceData[currentTeacherSubjectKey].includes(nDateStr)) {
+                        nClass += ' present-day';
+                    }
+                }
+                daysHtml += `<div class="${nClass}" data-date="${nDateStr}">${day}</div>`;
+            }
+
+            return daysHtml;
+        }
+
+        attachEventListeners() {
+            // Navigation buttons
+            this.container.querySelectorAll('[data-action]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const actionBtn = e.target.closest('[data-action]');
+                    
+                    // Fix JS 31st date bug by saving current day, setting to 1st, then restoring clamped day
+                    const targetDay = this.currentDate.getDate();
+                    this.currentDate.setDate(1);
+                    
+                    if (actionBtn.dataset.action === 'prev') {
+                        this.currentDate.setMonth(this.currentDate.getMonth() - 1);
+                    } else {
+                        this.currentDate.setMonth(this.currentDate.getMonth() + 1);
+                    }
+                    
+                    // Restore day
+                    const maxDays = new Date(this.currentDate.getFullYear(), this.currentDate.getMonth() + 1, 0).getDate();
+                    this.currentDate.setDate(Math.min(targetDay, maxDays));
+                    
+                    calendarCurrentDate = new Date(this.currentDate); // save state
+                    this.render();
+                    this.attachEventListeners();
+                });
+            });
+
+            // Month/Year select change
+            const monthSelect = this.container.querySelector('.calendar-month-select');
+            if (monthSelect) {
+                monthSelect.addEventListener('change', (e) => {
+                    this.currentDate.setMonth(parseInt(e.target.value));
+                    calendarCurrentDate = new Date(this.currentDate);
+                    this.render();
+                    this.attachEventListeners();
+                });
+            }
+
+            const yearSelect = this.container.querySelector('.calendar-year-select');
+            if (yearSelect) {
+                yearSelect.addEventListener('change', (e) => {
+                    this.currentDate.setFullYear(parseInt(e.target.value));
+                    calendarCurrentDate = new Date(this.currentDate);
+                    this.render();
+                    this.attachEventListeners();
+                });
+            }
+
+            // Date selection click handler to show total teaching time
+            this.container.querySelectorAll('.calendar-day:not(.other-month)').forEach(day => {
+                day.addEventListener('click', (e) => {
+                    const dateStr = day.getAttribute('data-date');
+                    if (currentTeacherSubjectKey && dailyPerformance[currentTeacherSubjectKey]) {
+                        const totalSeconds = dailyPerformance[currentTeacherSubjectKey][dateStr];
+                          
+                          const card = document.getElementById('dailyTimeCard');
+                          const title = document.getElementById('dailyTimeTitle');
+                          const duration = document.getElementById('dailyTimeDuration');
+                          const status = document.getElementById('dailyTimeStatus');
+                          
+                          const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+                          const dateObj = new Date(dateStr);
+                          title.innerText = dateObj.toLocaleDateString('en-US', options);
+
+                          if (totalSeconds) {
+                              const hours = Math.floor(totalSeconds / 3600);
+                              const minutes = Math.floor((totalSeconds % 3600) / 60);
+                              const seconds = Math.floor(totalSeconds % 60);
+                              
+                              duration.innerText = `${hours}h ${minutes}m ${seconds}s`;
+                              duration.className = "text-primary fw-bold";
+                              
+                              status.innerText = "Teaching Recorded";
+                              status.className = "badge bg-success";
+                          } else {
+                              duration.innerText = "0h 0m 0s";
+                              duration.className = "text-muted fw-bold";
+                              
+                              status.innerText = "No records";
+                              status.className = "badge bg-secondary";
+                          }
+                          card.style.display = 'block';
+                      } else {
+                          const card = document.getElementById('dailyTimeCard');
+                          const title = document.getElementById('dailyTimeTitle');
+                          const duration = document.getElementById('dailyTimeDuration');
+                          const status = document.getElementById('dailyTimeStatus');
+                          title.innerText = "No teacher/subject selected";
+                          duration.innerText = "0h 0m 0s";
+                          status.innerText = "No records";
+                          status.className = "badge bg-secondary";
+                          card.style.display = 'block';
+                    }
+                });
+            });
+        }
+    }
+
+    function initializeCalendar() {
+        new SimpleCalendar('calendarSection');
+    }
+
+
+</script>
+
+{% endblock %}

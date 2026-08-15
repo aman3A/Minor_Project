@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block title %}Register_School{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-sm-6 col-md-4">
+        <div class="card shadow">
+            <div class="card-body">
+                <h2 class="card-title text-center text-muted mb-4">Register</h2>
+
+                <form method="POST" action="{% url 'account:register' %}">
+                    {% csrf_token %}
+
+                    <!-- School_name Field -->
+                    <div class="form-group mb-1">
+                        <label for="{{ name.id_for_label }}" class="form-label">School Name</label>
+                        <div class="input-group">
+                            <input type="text" name="{{ form.name.name }}" id="{{ form.name.id_for_label }}"
+                                class="form-control" value="{{ form.name.value|default:'' }}" placeholder="Enter your school name">
+                        </div>
+                        <span class="text-danger">{{ form.name.errors }}</span>
+                    </div>
+
+                    <!-- School address field -->
+                     <div class="form-group mb-1">
+                        <label for="{{ address.id_for_label }}" class="form-label">School Address</label>
+                        <div class="input-group">
+                            <input type="text" name="{{ form.address.name }}" id="{{ form.address.id_for_label }}"
+                                class="form-control" value="{{ form.address.value|default:'' }}" placeholder="Enter your school address">
+                        </div>
+                        <span class="text-danger">{{ form.address.errors }}</span>
+                    </div>
+
+                    <!-- username field -->
+                     <div class="form-group mb-1">
+                        <label for="{{ username.id_for_label }}" class="form-label">School Username</label>
+                        <div class="input-group">
+                            <input type="text" name="{{ form.username.name }}" id="{{ form.username.id_for_label }}"
+                                class="form-control" value="{{ form.username.value|default:'' }}" placeholder="Enter School Username">
+                        </div>
+                        <span class="text-danger">{{ form.username.errors }}</span>
+                    </div>
+
+                    <!-- school email field -->
+                     <div class="form-group mb-1">
+                        <label for="{{ email.id_for_label }}" class="form-label">School Email</label>
+                        <div class="input-group">
+                            <input type="email" name="{{ form.email.name }}" id="{{ form.school_email.id_for_label }}"
+                                class="form-control" value="{{ form.email.value|default:'' }}" placeholder="Enter your school email">
+                        </div>
+                        <span class="text-danger">{{ form.school_address.errors }}</span>
+                    </div>
+
+                    <!-- Password Field -->
+                    <div class="form-group mb-1">
+                        <label for="{{ form.password1.id_for_label }}" class="form-label">Password</label>
+                        <div class="input-group">
+                            <input type="password" name="{{ form.password1.name }}" id="{{ form.password1.id_for_label }}"
+                                class="form-control" placeholder="Enter your password">
+                        </div>
+                        <span class="text-danger">{{ form.password1.errors }}</span>
+                    </div>
+
+                    <!-- Confirm Password Field -->
+                    <div class="form-group mb-2">
+                        <label for="{{ form.password2.id_for_label }}" class="form-label">Re-Type Password</label>
+                        <div class="input-group">
+                            <input type="password" name="{{ form.password2.name }}" id="{{ form.password2.id_for_label }}"
+                                class="form-control" placeholder="Confirm your password">
+                        </div>
+                        <span class="text-danger">{{ form.password2.errors }}</span>
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-primary btn-lg" type="submit">Register</button>
+                        <a href="{% url 'account:login_view' %}" class="btn btn-outline-secondary btn-lg">Login</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,153 @@
+:root {
+    --primary-color: #2c3e50;
+    /* Academic Navy */
+    --accent-color: #3498db;
+    /* Bright Blue */
+    --bg-gradient-start: #f3f4f6;
+    --bg-gradient-end: #dde1e7;
+}
+
+body {
+    background: linear-gradient(135deg, var(--bg-gradient-start), var(--bg-gradient-end));
+    font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    color: #333;
+}
+
+/* --- Left Side: Branding --- */
+.brand-section {
+    padding-right: 2rem;
+}
+
+.brand-icon {
+    font-size: 3.5rem;
+    color: var(--primary-color);
+    margin-bottom: 1rem;
+}
+
+.brand-title {
+    color: var(--primary-color);
+    font-weight: 800;
+    font-size: 3rem;
+    letter-spacing: -0.5px;
+    line-height: 1.1;
+    margin-bottom: 15px;
+}
+
+.brand-text {
+    font-size: 1.35rem;
+    line-height: 1.5;
+    color: #555;
+    font-weight: 400;
+}
+
+/* --- Right Side: Card --- */
+.login-card {
+    background-color: #ffffff;
+    border: none;
+    border-radius: 12px;
+    /* Softer, more modern shadow */
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    padding: 30px;
+}
+
+/* Inputs */
+.form-floating>.form-control {
+    border-radius: 8px;
+    border: 1px solid #ced4da;
+}
+
+.form-floating>.form-control:focus {
+    border-color: var(--accent-color);
+    box-shadow: 0 0 0 4px rgba(52, 152, 219, 0.15);
+}
+
+/* Buttons */
+.btn-login {
+    background-color: var(--primary-color);
+    border: none;
+    border-radius: 8px;
+    font-size: 18px;
+    padding: 12px;
+    font-weight: 600;
+    width: 100%;
+    color: white;
+    transition: all 0.2s ease;
+}
+
+.btn-login:hover {
+    background-color: #1a252f;
+    /* Darker Navy */
+    transform: translateY(-1px);
+}
+
+.forgot-link {
+    color: var(--accent-color);
+    font-size: 14px;
+    text-decoration: none;
+    display: block;
+    text-align: center;
+    margin-top: 15px;
+    font-weight: 500;
+}
+
+.forgot-link:hover {
+    text-decoration: underline;
+}
+
+.divider {
+    border-bottom: 1px solid #e0e0e0;
+    margin: 25px 0;
+    position: relative;
+    text-align: center;
+}
+
+/* Optional: Add text in middle of divider */
+.divider span {
+    background: #fff;
+    padding: 0 10px;
+    color: #777;
+    font-size: 12px;
+    position: relative;
+    top: -10px;
+}
+
+.btn-register {
+    background-color: #fff;
+    border: 2px solid var(--primary-color);
+    border-radius: 8px;
+    font-size: 16px;
+    padding: 10px 20px;
+    font-weight: 600;
+    color: var(--primary-color);
+    display: block;
+    margin: 0 auto;
+    width: auto;
+    min-width: 50%;
+    transition: all 0.2s ease;
+}
+
+.btn-register:hover {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+/* Admin Footer Text */
+.system-footer {
+    font-size: 12px;
+    color: #888;
+    margin-top: 20px;
+    text-align: center;
+}
+
+/* Responsive */
+@media (max-width: 992px) {
+    .brand-section {
+        text-align: center;
+        padding-right: 0;
+        margin-bottom: 40px;
+    }
+}

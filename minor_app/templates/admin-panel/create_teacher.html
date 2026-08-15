@@ -1,0 +1,86 @@
+{% extends '../base.html' %}
+
+{% block title %}create teacher{% endblock %}
+
+{% block content %}
+
+<div class="container d-flex justify-content-center">
+    <div class="card shadow p-4 mt-4" style="max-width: 500px; width: 100%;">
+        <h2 class="mb-4 text-center">Create Teacher here</h2>
+
+        <!-- Display Django messages -->
+        {% if messages %}
+        <div>
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <form action="{% url 'minor_app:create_teacher' %}" method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <!-- Class Name Input -->
+            <div class="mb-3">
+                <label for="teacherName" class="form-label">Teacher Name</label>
+                <input type="text" class="form-control" id="teacherName" name="name" placeholder="Enter teacher name"
+                    required>
+            </div>
+
+            <!-- image field -->
+            <div class="mb-3">
+                <label for="img" class="form-label">Teacher Image</label>
+                <input type="file" class="form-control" id="img" name="img" accept="image/*" required>
+                <div class="form-text">Upload a clear photo of the teacher (JPG, PNG, GIF)</div>
+            </div>
+
+            <!-- phone field -->
+            <div class="mb-3">
+                <label for="phone" class="form-label">Phone</label>
+                <input type="tel" class="form-control" id="phone" name="phone" placeholder="Phone number">
+            </div>
+
+            <!-- Email field -->
+            <div class="mb-3">
+                <label for="email" class="form-label">Email</label>
+                <input type="email" class="form-control" id="email" name="email" placeholder="Email"
+                    required>
+            </div>
+
+            <!-- address field -->
+            <div class="mb-3">
+                <label for="address" class="form-label">Address</label>
+                <textarea class="form-control" id="address" name="address" placeholder="Address" rows="3"></textarea>
+            </div>
+
+            <!-- whatsapp field -->
+            <div class="mb-3">
+                <label for="whatsapp" class="form-label">Whatsapp link</label>
+                <input type="url" class="form-control" id="whatsapp" name="whatsapp" placeholder="https://wa.me/...">
+            </div>
+
+            <!-- facebook field -->
+            <div class="mb-3">
+                <label for="facebook" class="form-label">Facebook link</label>
+                <input type="url" class="form-control" id="facebook" name="facebook" placeholder="https://facebook.com/...">
+            </div>
+
+            <!-- linkedin field -->
+            <div class="mb-3">
+                <label for="linkedin" class="form-label">Linkedin link</label>
+                <input type="url" class="form-control" id="linkedin" name="linkedin" placeholder="https://linkedin.com/...">
+            </div>
+
+            <!-- Submit Button -->
+            <div class="d-grid">
+                <button type="submit" class="btn btn-primary">Create Teacher</button>
+            </div>
+        </form>
+        <a class="btn btn-outline-dark mt-2" href="{% url 'minor_app:admin_panel' 1 %}">go to admin panel</a>
+    </div>
+</div>
+
+{% endblock %}
